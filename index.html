@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+      font-family: 'Lora', serif;
+      color: #2d2a26;
+      /* Soft animated gradient background */
+      background: linear-gradient(-45deg, #fce4ec, #e8eaf6, #e0f7fa, #fff3e0);
+      background-size: 400% 400%;
+      animation: gradientShift 16s ease infinite;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating glow particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      bottom: -20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.6; }
+      100% {
+        transform: translateY(-110vh) translateX(30px);
+        opacity: 0;
+      }
+    }
+
+    /* The letter card */
+    .letter-card {
+      position: relative;
+      z-index: 1;
+      max-width: 620px;
+      width: 100%;
+      background: rgba(255, 252, 247, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 18px;
+      padding: 3rem 2.5rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+      line-height: 1.85;
+      font-size: 1.05rem;
+      animation: fadeIn 1.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .date {
+      font-size: 0.85rem;
+      color: #8a817c;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+    }
+
+    h1 {
+      font-family: 'Caveat', cursive;
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: #3a322e;
+      margin-bottom: 1.5rem;
+      line-height: 1.2;
+    }
+
+    p {
+      margin-bottom: 1.2rem;
+    }
+
+    .signature {
+      margin-top: 2rem;
+      font-family: 'Caveat', cursive;
+      font-size: 2rem;
+      color: #3a322e;
+    }
+
+    @media (max-width: 500px) {
+      .letter-card {
+        padding: 2rem 1.4rem;
+        font-size: 0.98rem;
+      }
+      h1 {
+        font-size: 2.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+
+  <main class="letter-card">
+    <div class="date">December 22, 2026</div>
+    <h1>Happy Birthday, [Name]</h1>
+
+    <p>
+      I wanted to make something you could keep and open whenever you want, no matter how much time passes.
+    </p>
+
+    <p>
+      [Write your main message here—your favorite memories, what you appreciate about them, and your wishes for their next year.]
+    </p>
+
+    <p>
+      Here’s to another year of good moments, laughs, and everything you’re working toward.
+    </p>
+
+    <div class="signature">
+      — Always,<br />
+      [Your Name]
+    </div>
+  </main>
+
+  <script>
+    const container = document.getElementById('particles');
+    const count = 24;
+
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 8 + 4;
+      p.style.width = `${size}px`;
+      p.style.height = `${size}px`;
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.animationDuration = `${Math.random() * 10 + 10}s`;
+      p.style.animationDelay = `${Math.random() * 10}s`;
+      container.appendChild(p);
+    }
+  </script>
+</body>
+</html>
