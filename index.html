@@ -60,6 +60,46 @@
       100% { transform: translateY(-110vh) translateX(30px); opacity: 0; }
     }
 
+    /* Audio controls */
+    .audio-controls {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      gap: 0.55rem;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 252, 247, 0.85);
+      backdrop-filter: blur(8px);
+      color: #3a322e;
+      font-family: 'Lora', serif;
+      font-size: 0.85rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .audio-controls.visible {
+      display: inline-flex;
+    }
+
+    .audio-toggle {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .volume-slider {
+      width: 78px;
+      accent-color: #c96f7b;
+      cursor: pointer;
+    }
+
     /* Message Icon Trigger */
     .envelope-wrapper {
       position: relative;
@@ -231,6 +271,9 @@
       h1 {
         font-size: 2.1rem;
       }
+      .volume-slider {
+        width: 62px;
+      }
     }
   </style>
 </head>
@@ -238,10 +281,25 @@
   <div class="particles" id="particles"></div>
   <div class="kiss-stage" id="kissStage"></div>
 
+  <div class="audio-controls" id="audioControls">
+    <button class="audio-toggle" id="audioToggle" type="button" aria-label="Mute or unmute background music">
+      Music: On
+    </button>
+    <input
+      class="volume-slider"
+      id="volumeSlider"
+      type="range"
+      min="0"
+      max="1"
+      step="0.01"
+      value="0.35"
+      aria-label="Background music volume"
+    />
+  </div>
+
   <!-- Step 1: Message Icon -->
   <div class="envelope-wrapper" id="envelopeWrapper">
     <button class="envelope-btn" id="openBtn" aria-label="Open birthday letter">
-      <!-- Clean envelope SVG icon -->
       <svg viewBox="0 0 24 24">
         <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
         <polyline points="22,6 12,13 2,6"></polyline>
@@ -252,16 +310,28 @@
 
   <!-- Step 2: Revealed Letter -->
   <main class="letter-card" id="letterCard">
-    <div class="date">December 22, 2026</div>
-    <h1>Happy Birthday, [Name]</h1>
+    <div class="date">December 25, 2026</div>
+    <h1>My whimsical, lovely sunflower</h1>
 
     <p>
-      [Paste your letter text here.]
+      My whimsical, lovely sunflower,
+I know that, at the end of the day, each of us is alone with our own thoughts, our complicated little worlds, and the things we've been through that sometimes cannot be put into words, let alone shared with someone else.
+But I want you to know that you're not alone.
+Even if there are times when you feel like I don't care, or that I don't quite understand you, there's a part of me that does. A part that feels you, understands more than it can put into words, and perhaps just doesn't know how to show up in ways you can see. But it's there. And there's a version of me that would choose to be nothing but kind to you, simply because you exist.
+I hope you know just how much sunshine you bring into the lives of the people around you. You have this way of making things a little brighter, even when you probably don't realise you're doing it. But even the sun needs somewhere to rest, doesn't it?
+So whenever your skies get stormy and blue, whenever that little puppy personality of yours needs somewhere to hide, my big, wide hug is always here. For cuddles, snuggles, a little shelter from the world, and somewhere you can just exist without having to be sunshine for anyone. You can be soft, silly, grumpy, quiet, or whatever version of yourself shows up that day. I'll gladly hold all of them.
+I may not be your type, your soulmate, your situationship, or even just your gaming friend. And I don't have to understand every little thing you're going through to care about you.
+But the love and affection I carry for those hazel doe eyes of yours is unmatched.
+And about that little thing you keep wanting from me... 
+well, let's just say I'm a very generous person, and I might consider granting your wish. Don't get too excited, though. I have a reputation to maintain. ;))
+So, whenever the world feels a little too heavy, or you find yourself feeling misunderstood, I hope you remember that somewhere, someone is quietly rooting for you, wishing you well, and finding a little more warmth in the world simply because you're in it.
+Merry Christmas, sunflower.
+Me love you. <3
     </p>
 
     <div class="signature">
       — Always,<br />
-      Zeyad
+      zozo
     </div>
   </main>
 
@@ -280,13 +350,62 @@
       container.appendChild(p);
     }
 
-    // Open animation: blow a kiss + burst hearts -> reveal letter
+    // Audio setup (place kiss.mp3 and music.mp3 in the repo root next to index.html)
+    const INITIAL_MUSIC_VOLUME = 0.35; // Change default starting music volume (0.0 to 1.0)
+
+    const kissSound = new Audio('./kiss.wav');
+    kissSound.preload = 'auto';
+    kissSound.volume = 0.85;
+
+    const bgMusic = new Audio('./music.mp3');
+    bgMusic.preload = 'auto';
+    bgMusic.loop = true;
+    bgMusic.volume = INITIAL_MUSIC_VOLUME;
+
+    const audioControls = document.getElementById('audioControls');
+    const audioToggle = document.getElementById('audioToggle');
+    const volumeSlider = document.getElementById('volumeSlider');
+    volumeSlider.value = String(INITIAL_MUSIC_VOLUME);
+
+    let isMuted = false;
+
+    function syncAudioToggleLabel() {
+      const pct = Math.round(bgMusic.volume * 100);
+      audioToggle.textContent = isMuted || pct === 0 ? 'Music: Off' : `Music: ${pct}%`;
+    }
+
+    audioToggle.addEventListener('click', () => {
+      isMuted = !isMuted;
+      bgMusic.muted = isMuted;
+      kissSound.muted = isMuted;
+      syncAudioToggleLabel();
+    });
+
+    volumeSlider.addEventListener('input', () => {
+      const nextVolume = Number(volumeSlider.value);
+      bgMusic.volume = nextVolume;
+      if (nextVolume > 0 && isMuted) {
+        isMuted = false;
+        bgMusic.muted = false;
+        kissSound.muted = false;
+      }
+      syncAudioToggleLabel();
+    });
+
+    // Open animation: play kiss + start background music + reveal letter
     const openBtn = document.getElementById('openBtn');
     const envelopeWrapper = document.getElementById('envelopeWrapper');
     const kissStage = document.getElementById('kissStage');
     const letterCard = document.getElementById('letterCard');
 
     openBtn.addEventListener('click', () => {
+      kissSound.currentTime = 0;
+      kissSound.play().catch(() => {});
+
+      bgMusic.play().catch(() => {});
+      syncAudioToggleLabel();
+      audioControls.classList.add('visible');
+
       // Fade out envelope
       envelopeWrapper.classList.add('hiding');
 
