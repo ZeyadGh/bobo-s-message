@@ -243,3 +243,236 @@
     }
 
     h1 {
+      font-family: 'Caveat', cursive;
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: #3a322e;
+      margin-bottom: 1.5rem;
+      line-height: 1.2;
+    }
+
+    p {
+      margin-bottom: 1.2rem;
+      white-space: pre-line;
+    }
+
+    .signature {
+      margin-top: 2rem;
+      font-family: 'Caveat', cursive;
+      font-size: 2rem;
+      color: #3a322e;
+    }
+
+    @media (max-width: 500px) {
+      .letter-card {
+        padding: 2rem 1.4rem;
+        font-size: 0.98rem;
+      }
+      h1 {
+        font-size: 2.1rem;
+      }
+      .volume-slider {
+        width: 62px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+  <div class="kiss-stage" id="kissStage"></div>
+
+  <div class="audio-controls" id="audioControls">
+    <button class="audio-toggle" id="audioToggle" type="button" aria-label="Mute or unmute background music">
+      Music: On
+    </button>
+    <input
+      class="volume-slider"
+      id="volumeSlider"
+      type="range"
+      min="0"
+      max="1"
+      step="0.01"
+      value="0.35"
+      aria-label="Background music volume"
+    />
+  </div>
+
+  <!-- Step 1: Message Icon -->
+  <div class="envelope-wrapper" id="envelopeWrapper">
+    <button class="envelope-btn" id="openBtn" aria-label="Open birthday letter">
+      <svg viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect>
+        <polyline points="22,6 12,13 2,6"></polyline>
+      </svg>
+    </button>
+    <div class="tap-hint">Tap to open</div>
+  </div>
+
+  <!-- Step 2: Revealed Letter -->
+  <main class="letter-card" id="letterCard">
+    <div class="date">December 25, 2026</div>
+    <h1>My whimsical, lovely sunflower</h1>
+
+    <p>
+      My whimsical, lovely sunflower,
+I know that, at the end of the day, each of us is alone with our own thoughts, our complicated little worlds, and the things we've been through that sometimes cannot be put into words, let alone shared with someone else.
+But I want you to know that you're not alone.
+Even if there are times when you feel like I don't care, or that I don't quite understand you, there's a part of me that does. A part that feels you, understands more than it can put into words, and perhaps just doesn't know how to show up in ways you can see. But it's there. And there's a version of me that would choose to be nothing but kind to you, simply because you exist.
+I hope you know just how much sunshine you bring into the lives of the people around you. You have this way of making things a little brighter, even when you probably don't realise you're doing it. But even the sun needs somewhere to rest, doesn't it?
+So whenever your skies get stormy and blue, whenever that little puppy personality of yours needs somewhere to hide, my big, wide hug is always here. For cuddles, snuggles, a little shelter from the world, and somewhere you can just exist without having to be sunshine for anyone. You can be soft, silly, grumpy, quiet, or whatever version of yourself shows up that day. I'll gladly hold all of them.
+I may not be your type, your soulmate, your situationship, or even just your gaming friend. And I don't have to understand every little thing you're going through to care about you.
+But the love and affection I carry for those hazel doe eyes of yours is unmatched.
+And about that little thing you keep wanting from me... 
+well, let's just say I'm a very generous person, and I might consider granting your wish. Don't get too excited, though. I have a reputation to maintain. ;))
+So, whenever the world feels a little too heavy, or you find yourself feeling misunderstood, I hope you remember that somewhere, someone is quietly rooting for you, wishing you well, and finding a little more warmth in the world simply because you're in it.
+Merry Christmas, sunflower.
+Me love you. &lt;3
+    </p>
+
+    <div class="signature">
+      — Always,<br />
+      zozo
+    </div>
+  </main>
+
+  <script>
+    // Ambient background particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 24; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 8 + 4;
+      p.style.width = `${size}px`;
+      p.style.height = `${size}px`;
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.animationDuration = `${Math.random() * 10 + 10}s`;
+      p.style.animationDelay = `${Math.random() * 10}s`;
+      container.appendChild(p);
+    }
+
+    // Audio setup (place kiss.wav and music.mp3 in the repo root next to index.html)
+    const INITIAL_MUSIC_VOLUME = 0.35; // Change default starting music volume (0.0 to 1.0)
+
+    const kissSound = new Audio('./kiss.wav');
+    kissSound.preload = 'auto';
+    kissSound.volume = 0.85;
+
+    const bgMusic = new Audio('./music.mp3');
+    bgMusic.preload = 'auto';
+    bgMusic.loop = true;
+    bgMusic.volume = INITIAL_MUSIC_VOLUME;
+
+    const audioControls = document.getElementById('audioControls');
+    const audioToggle = document.getElementById('audioToggle');
+    const volumeSlider = document.getElementById('volumeSlider');
+    volumeSlider.value = String(INITIAL_MUSIC_VOLUME);
+
+    let isMuted = false;
+    let musicStarted = false;
+
+    function syncAudioToggleLabel() {
+      const pct = Math.round(bgMusic.volume * 100);
+      audioToggle.textContent = isMuted || pct === 0 ? 'Music: Off' : `Music: ${pct}%`;
+    }
+
+    function startBackgroundMusic() {
+      if (musicStarted) return;
+      bgMusic.play().then(() => {
+        musicStarted = true;
+        syncAudioToggleLabel();
+        audioControls.classList.add('visible');
+      }).catch(() => {
+        // Autoplay blocked until first user gesture
+      });
+    }
+
+    // Attempt autoplay on load
+    window.addEventListener('load', startBackgroundMusic);
+
+    // Fallback: start on the first tap/click/key anywhere on the page
+    function onFirstGesture() {
+      startBackgroundMusic();
+      document.removeEventListener('pointerdown', onFirstGesture);
+      document.removeEventListener('keydown', onFirstGesture);
+    }
+    document.addEventListener('pointerdown', onFirstGesture, { passive: true });
+    document.addEventListener('keydown', onFirstGesture);
+
+    audioToggle.addEventListener('click', () => {
+      isMuted = !isMuted;
+      bgMusic.muted = isMuted;
+      kissSound.muted = isMuted;
+      syncAudioToggleLabel();
+    });
+
+    volumeSlider.addEventListener('input', () => {
+      const nextVolume = Number(volumeSlider.value);
+      bgMusic.volume = nextVolume;
+      if (nextVolume > 0 && isMuted) {
+        isMuted = false;
+        bgMusic.muted = false;
+        kissSound.muted = false;
+      }
+      syncAudioToggleLabel();
+    });
+
+    // Open animation: play kiss + ensure background music is playing + reveal letter
+    const openBtn = document.getElementById('openBtn');
+    const envelopeWrapper = document.getElementById('envelopeWrapper');
+    const kissStage = document.getElementById('kissStage');
+    const letterCard = document.getElementById('letterCard');
+
+    openBtn.addEventListener('click', () => {
+      startBackgroundMusic();
+
+      kissSound.currentTime = 0;
+      kissSound.play().catch(() => {});
+
+      // Fade out envelope
+      envelopeWrapper.classList.add('hiding');
+
+      // Spawn center blowing-a-kiss emoji
+      const kiss = document.createElement('div');
+      kiss.className = 'kiss-pop';
+      kiss.textContent = '😘';
+      kissStage.appendChild(kiss);
+
+      // Spawn burst of floating hearts/kisses from center
+      const rect = openBtn.getBoundingClientRect();
+      const originX = rect.left + rect.width / 2;
+      const originY = rect.top + rect.height / 2;
+      const symbols = ['💋', '💖', '💗', '✨', '💕'];
+
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement('div');
+        el.className = 'flying-heart';
+        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = `${originX}px`;
+        el.style.top = `${originY}px`;
+
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
+        const distance = 90 + Math.random() * 130;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance - 40;
+        const rot = (Math.random() - 0.5) * 60;
+
+        el.style.setProperty('--dx', `${dx}px`);
+        el.style.setProperty('--dy', `${dy}px`);
+        el.style.setProperty('--rot', `${rot}deg`);
+        el.style.animationDelay = `${Math.random() * 0.15}s`;
+
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
+
+      // Reveal the letter smoothly after the kiss animation
+      setTimeout(() => {
+        envelopeWrapper.style.display = 'none';
+        letterCard.classList.add('reveal');
+      }, 1300);
+
+      setTimeout(() => kiss.remove(), 1800);
+    });
+  </script>
+</body>
+</html>
